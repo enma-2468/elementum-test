@@ -33,7 +33,7 @@ a { color: inherit; }
 .bar { position: fixed; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--py, 22px) + var(--st)) calc(var(--px, 32px) + var(--sr)) var(--py, 22px) calc(var(--px, 32px) + var(--sl)); z-index: 5; transition: opacity .8s; }
 .mark { font-weight: 600; font-size: 15px; letter-spacing: .34em; }
 .mark small { display: block; font-size: 10px; font-weight: 400; letter-spacing: .24em; opacity: .75; }
-.bar nav { display: flex; gap: 8px; }
+.bar nav, .brand { display: flex; gap: 8px; } .brand { align-items: center; gap: 24px; }
 .btn { white-space: nowrap; padding: 9px 16px; border: 1px solid #ffffff60; font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; text-decoration: none; transition: background .2s; }
 .btn:hover { background: #ffffff22; }
 .btn.solid { background: #fff; color: var(--navy); border-color: #fff; }
@@ -138,15 +138,19 @@ a { color: inherit; }
   .app[data-at=chapter] .frame { translate: calc(-1 * min(196px, (max(100vw, 177.78vh) - 100vw) / 2)) 0; }
 }
 /* narrow phones, folded foldables, flip phones */
-@media (max-width: 420px) {
-  .bar { flex-wrap: wrap; gap: 8px; } .bar nav { gap: 6px; }
-  .mark { font-size: 12px; letter-spacing: .26em; } .mark small { font-size: 9px; letter-spacing: .16em; }
-  .btn { padding: 7px 10px; letter-spacing: .12em; }
+@media (max-width: 560px) {
+  .brand { gap: 8px; } .wide { display: none; }
+  .bar { --px: 12px; flex-wrap: wrap; gap: 8px; } .bar nav { gap: 4px; }
+  .mark { font-size: 12px; letter-spacing: .2em; } .mark small { font-size: 9px; letter-spacing: .16em; }
+  .btn { padding: 7px 8px; letter-spacing: .08em; }
   .enq { padding: 24px 20px; } .enq h2 { font-size: 21px; } .enq p { font-size: 15px; }
 }
+/* the narrowest phones: four header items still on one line */
+@media (max-width: 374px) { .btn { padding: 6px; font-size: 10px; letter-spacing: .04em; } .mark { letter-spacing: .14em; } .brand { gap: 6px; } .bar nav { gap: 3px; } }
 /* tiny screens (flip phones, cover screens): one-line header, compact panel */
-@media (max-width: 300px), (orientation: portrait) and (max-height: 480px) {
+@media (max-width: 340px), (orientation: portrait) and (max-height: 480px) {
   .bar { --px: 10px; --py: 8px; flex-wrap: nowrap; } .mark small { display: none; } .snd { display: none; }
+  .mark { font-size: 11px; letter-spacing: .14em; } .brand { gap: 6px; } .btn { padding: 6px 7px; }
   .panel { padding: 14px 16px; max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); }
   .panel h2 { font-size: 18px; margin: 4px 0 6px; } .panel p { font-size: 13px; } .acts { margin-top: 12px; }
   .p-l.floors button { padding: 6px 0; } .hint { font-size: 10px; letter-spacing: .14em; }

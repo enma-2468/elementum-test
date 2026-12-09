@@ -72,7 +72,10 @@ export default function App() {
       <div className="ld" aria-hidden="true"><p>ELEMENTUM</p><i /></div>
 
       <header className="bar">
-        <p className="mark">ELEMENTUM<small>at one-north</small></p>
+        <div className="brand">
+          <p className="mark">ELEMENTUM<small>at one-north</small></p>
+          <button className="btn" type="button" onClick={() => { if (playing) f.current.skip(); setFloor(12); }}>360°<span className="wide"> view</span></button>
+        </div>
         <nav>
           <button className="btn snd" type="button" aria-pressed={!muted} onClick={() => setMuted(!muted)}>{muted ? 'Sound off' : 'Sound on'}</button>
           <button className="btn" type="button" hidden onClick={open3d}>{m3d}</button>
