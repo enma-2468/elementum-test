@@ -1,0 +1,155 @@
+:root { --navy: #0c1733; --glass: #0c1733d9; --teal: #3cc4cf; --line: #ffffff2b; --f: Montserrat, "Segoe UI", system-ui, sans-serif;
+  --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); }   /* notches and home bars */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--navy); color: #fff; font: 15px/1.55 var(--f); overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* the film covers the screen; hotspots live in the film's own 0..1 coordinates */
+.frame { position: fixed; left: 50%; top: 50%; width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); width: max(100vw, 177.78dvh); height: max(100dvh, 56.25vw); transform: translate(-50%, -50%); }
+.frame video, .frame canvas, .spots { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frame canvas { opacity: 0; pointer-events: none; }
+.shade { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(#0c1733b0, transparent 20%, transparent 68%, #0c1733d0); }
+
+.spot { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .6s; }
+.app[data-at=hub] .spot { opacity: 1; pointer-events: auto; }
+.spot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #fff; animation: pulse 2.2s infinite; }
+@keyframes pulse { from { box-shadow: 0 0 0 0 #ffffffb0; } to { box-shadow: 0 0 0 18px #fff0; } }
+.spot span { position: absolute; left: 36px; white-space: nowrap; padding: 7px 12px; background: var(--glass); border: 1px solid var(--line); font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: 0; transform: translateX(-6px); transition: .25s; pointer-events: none; }
+.spot.l span { left: auto; right: 36px; transform: translateX(6px); }
+.spot:hover span, .spot:focus-visible span { opacity: 1; transform: none; }
+
+/* Architecture ends on the tower: its floors light up and open in 360° */
+.bldg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .6s; }
+.app[data-at=chapter] .bldg.on { opacity: 1; pointer-events: auto; }
+.bldg polygon { fill: #3cc4cf; fill-opacity: .08; stroke: #fff; stroke-opacity: .28; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill-opacity .2s, stroke-opacity .2s; }
+.bldg polygon.on { fill-opacity: .45; stroke-opacity: 1; }
+.ftag { position: absolute; left: 36.46%; display: grid; padding: 8px 12px; background: var(--glass); border: 1px solid var(--line); white-space: nowrap; transform: translate(calc(-100% - 18px), -50%); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.app[data-at=chapter] .ftag.on { opacity: 1; }
+.ftag b { font-size: 14px; font-weight: 600; } .ftag span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+
+.bar { position: fixed; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--py, 22px) + var(--st)) calc(var(--px, 32px) + var(--sr)) var(--py, 22px) calc(var(--px, 32px) + var(--sl)); z-index: 5; transition: opacity .8s; }
+.mark { font-weight: 600; font-size: 15px; letter-spacing: .34em; }
+.mark small { display: block; font-size: 10px; font-weight: 400; letter-spacing: .24em; opacity: .75; }
+.bar nav { display: flex; gap: 8px; }
+.btn { white-space: nowrap; padding: 9px 16px; border: 1px solid #ffffff60; font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; text-decoration: none; transition: background .2s; }
+.btn:hover { background: #ffffff22; }
+.btn.solid { background: #fff; color: var(--navy); border-color: #fff; }
+
+.chapters { position: fixed; inset: auto 0 0; display: flex; gap: 2px; padding: var(--ct, 16px) calc(var(--cx, 28px) + var(--sr)) calc(var(--cb, 20px) + var(--sb)) calc(var(--cx, 28px) + var(--sl)); overflow-x: auto; z-index: 5; transition: opacity .8s; scrollbar-width: none; }
+.chapters button { flex: none; padding: 8px 10px; font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; opacity: .7; border-bottom: 2px solid transparent; transition: .2s; }
+.chapters button:hover { opacity: 1; }
+.chapters button[aria-current=true] { opacity: 1; border-color: var(--teal); }
+.app[data-at=loading] :is(.bar, .chapters), .app[data-at=intro] :is(.bar, .chapters) { opacity: 0; pointer-events: none; }
+
+.hint { position: fixed; left: calc(38px + var(--sl)); bottom: calc(74px + var(--sb)); font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; opacity: 0; transition: opacity .6s; z-index: 5; }
+.app[data-at=hub] .hint { opacity: .85; }
+.skip { position: fixed; right: calc(32px + var(--sr)); bottom: calc(74px + var(--sb)); z-index: 6; display: none; }
+.app:is([data-at=play], [data-at=intro]) .skip { display: block; }
+
+.panel { position: fixed; right: calc(32px + var(--sr)); top: 50%; width: 360px; max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); overflow: auto; padding: 28px; background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--line); z-index: 6; opacity: 0; pointer-events: none; transform: translate(16px, -50%); transition: .45s; }
+.app[data-at=chapter] > .panel { opacity: 1; pointer-events: auto; transform: translate(0, -50%); }
+.panel small, .enq small { color: var(--teal); font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+.panel h2, .enq h2 { font-size: 25px; font-weight: 600; line-height: 1.2; margin: 8px 0 12px; }
+.panel p { opacity: .85; }
+.p-l { list-style: none; padding: 0; margin-top: 14px; }
+.p-l:empty { display: none; }
+.p-l li { padding: 10px 0; border-top: 1px solid var(--line); }
+.p-l.day li { padding: 0; }
+.p-l.day button { display: flex; gap: 14px; width: 100%; padding: 9px 0; text-align: left; opacity: .65; transition: opacity .2s; }
+.p-l.day button:hover, .p-l.day button.on { opacity: 1; }
+.p-l.floors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.p-l.floors::before { content: "Choose a floor · 360° view"; grid-column: 1 / -1; margin-bottom: 4px; color: var(--teal); font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+.p-l.floors li { padding: 0; border: 0; }
+.p-l.floors button { width: 100%; padding: 8px 0; font-weight: 600; font-variant-numeric: tabular-nums; border: 1px solid var(--line); transition: background .2s, color .2s; }
+.p-l.floors button:is(:hover, .on) { background: var(--teal); border-color: var(--teal); color: var(--navy); }
+.p-l.day b { flex: none; width: 44px; color: var(--teal); font-weight: 600; font-variant-numeric: tabular-nums; }
+.acts { display: flex; gap: 8px; margin-top: 22px; }
+
+.enq { margin: auto; width: min(420px, calc(100vw - 32px)); padding: 32px; color: #fff; background: var(--navy); border: 1px solid var(--line); }
+.enq::backdrop { background: #0c1733a0; backdrop-filter: blur(4px); }
+.enq p { margin: 14px 0; font-size: 17px; line-height: 1.8; }
+.enq .by { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
+
+/* the 3D model layer: a full-screen modal dialog */
+.m3d, .pano { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: #fff; background: var(--navy); }
+.m3d::backdrop, .pano::backdrop { background: var(--navy); }
+.m3d-stage, .pano-stage { position: absolute; inset: 0; }
+.m3d-levels, .pano-levels { position: absolute; left: calc(32px + var(--sl)); top: 50%; transform: translateY(-50%); display: grid; gap: 3px; }
+:is(.m3d-levels, .pano-levels) button { width: 46px; padding: 5px 0; font-size: 11px; font-weight: 600; letter-spacing: .12em; font-variant-numeric: tabular-nums; background: var(--glass); border: 1px solid var(--line); transition: background .2s, color .2s; }
+:is(.m3d-levels, .pano-levels) button:is(:hover, :focus-visible) { background: #ffffff26; }
+:is(.m3d-levels, .pano-levels) button[aria-current=true] { background: var(--teal); border-color: var(--teal); color: var(--navy); }
+.m3d .panel p + p { margin-top: 10px; }
+.m3d-x:empty { display: none; }
+:is(.m3d-stage, .pano-stage) canvas { display: block; touch-action: none; }
+:is(.m3d, .pano) .bar { pointer-events: none; } :is(.m3d, .pano) .bar > * { pointer-events: auto; }
+.m3d-tag { position: absolute; left: 0; top: 0; transform: translate(var(--x, 0), var(--y, 0)); display: grid; padding: 8px 12px; background: var(--glass); border: 1px solid var(--line); pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 2; }
+.m3d-tag.on { opacity: 1; }
+.m3d-tag b { font-size: 14px; font-weight: 600; } .m3d-tag span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+.m3d .panel.on { opacity: 1; pointer-events: auto; transform: translate(0, -50%); }
+.m3d .fine { margin-top: 10px; font-size: 12px; opacity: .6; }
+.m3d-hint, .m3d-note, .pano-hint { position: absolute; bottom: calc(22px + var(--sb)); font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; opacity: .8; }
+.m3d-hint, .pano-hint { left: calc(32px + var(--sl)); } .m3d-note { right: 32px; opacity: .55; }
+.pano-levels button { width: auto; padding: 7px 16px; text-align: left; }
+.pano-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0c1733a0, transparent 18%, transparent 82%, #0c1733a0); }
+.pano-pick { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 12px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; opacity: .8; pointer-events: none; }
+
+.ld { position: fixed; inset: 0; display: grid; place-content: center; gap: 16px; text-align: center; background: var(--navy); z-index: 10; font-weight: 600; letter-spacing: .4em; transition: opacity .9s; }
+.ld i { height: 1px; background: #ffffff30; overflow: hidden; }
+.ld i::after { content: ""; display: block; width: 30%; height: 100%; background: #fff; animation: load 1.4s ease-in-out infinite; }
+@keyframes load { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.app:not([data-at=loading]) .ld { opacity: 0; pointer-events: none; }
+
+/* phones and short windows: tighter edges */
+@media (max-width: 720px), (max-height: 500px) {
+  .bar { --px: 16px; --py: 14px; } .chapters { --cx: 10px; --ct: 8px; --cb: 12px; }
+  .hint { left: calc(20px + var(--sl)); bottom: calc(60px + var(--sb)); } .skip { right: calc(16px + var(--sr)); bottom: calc(60px + var(--sb)); }
+  /* the 360° floors become a swipeable strip along the bottom */
+  .pano-levels { inset: auto 0 calc(12px + var(--sb)); transform: none; display: flex; gap: 4px; overflow-x: auto; padding: 0 calc(12px + var(--sr)) 0 calc(12px + var(--sl)); scrollbar-width: none; }
+  .pano-levels button { flex: none; padding: 9px 12px; }
+  .pano-hint { left: calc(16px + var(--sl)); bottom: calc(64px + var(--sb)); }
+  .m3d-hint { left: 16px; bottom: 14px; } .m3d-note { display: none; }
+  .m3d-levels { left: 12px; top: 76px; transform: none; gap: 2px; } .m3d-levels button { width: 38px; padding: 3px 0; font-size: 10px; }
+}
+/* portrait (phones, tablets, foldables): show the film's middle 62.5% high on the screen, so every hotspot and the
+   whole tower stay in view and the panel fits below as a sheet */
+@media (orientation: portrait) {
+  .frame { width: 160vw; height: 90vw; top: 42%; -webkit-mask: linear-gradient(#0000, #000 8%, #000 92%, #0000); mask: linear-gradient(#0000, #000 8%, #000 92%, #0000); transition: top .45s; }
+  .app[data-ch] .frame { top: calc(var(--st) + 56px + 45vw); }   /* in a chapter, tucked under the header to make room for the sheet */
+}
+@media (orientation: portrait), (max-width: 720px) and (min-height: 501px) {
+  .panel { inset: auto 12px calc(62px + var(--sb)); width: auto; max-width: 560px; margin: 0 auto; max-height: 46vh; max-height: 46dvh; transform: translateY(16px); }
+  .app[data-at=chapter] > .panel, .m3d .panel.on { transform: none; }
+}
+/* phones on their side: a compact panel on the right, and the film fitted into the space left of it */
+@media (orientation: landscape) and (max-height: 500px) {
+  .panel { right: calc(12px + var(--sr)); width: 280px; max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px); padding: 16px 18px; }
+  .panel h2 { font-size: 19px; margin: 4px 0 8px; } .panel p { font-size: 13px; } .acts { margin-top: 12px; }
+  .p-l.floors { grid-template-columns: repeat(6, 1fr); } .p-l.floors button { padding: 6px 0; }
+  .hint, .skip { bottom: calc(48px + var(--sb)); }
+  .frame { transition: width .45s, height .45s, left .45s; }
+  .app[data-at=chapter] .frame { --w: calc(100vw - 304px - var(--sr)); width: var(--w); height: calc(var(--w) * .5625); left: calc(var(--w) / 2); }
+}
+/* landscape tablets and 4:3 laptops: slide the film left to clear the panel, only as far as it overflows the screen */
+@media (orientation: landscape) and (min-height: 501px) {
+  .frame { transition: translate .6s; }
+  .app[data-at=chapter] .frame { translate: calc(-1 * min(196px, (max(100vw, 177.78vh) - 100vw) / 2)) 0; }
+}
+/* narrow phones, folded foldables, flip phones */
+@media (max-width: 420px) {
+  .bar { flex-wrap: wrap; gap: 8px; } .bar nav { gap: 6px; }
+  .mark { font-size: 12px; letter-spacing: .26em; } .mark small { font-size: 9px; letter-spacing: .16em; }
+  .btn { padding: 7px 10px; letter-spacing: .12em; }
+  .enq { padding: 24px 20px; } .enq h2 { font-size: 21px; } .enq p { font-size: 15px; }
+}
+/* tiny screens (flip phones, cover screens): one-line header, compact panel */
+@media (max-width: 300px), (orientation: portrait) and (max-height: 480px) {
+  .bar { --px: 10px; --py: 8px; flex-wrap: nowrap; } .mark small { display: none; } .snd { display: none; }
+  .panel { padding: 14px 16px; max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); }
+  .panel h2 { font-size: 18px; margin: 4px 0 6px; } .panel p { font-size: 13px; } .acts { margin-top: 12px; }
+  .p-l.floors button { padding: 6px 0; } .hint { font-size: 10px; letter-spacing: .14em; }
+}
+@media (hover: none) { .ftag { display: none; } }   /* touch: a tap on a floor opens it straight away */
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
