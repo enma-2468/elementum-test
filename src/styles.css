@@ -37,6 +37,7 @@ a { color: inherit; }
 .btn { white-space: nowrap; padding: 9px 16px; border: 1px solid #ffffff60; font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; text-decoration: none; transition: background .2s; }
 .btn:hover { background: #ffffff22; }
 .btn.solid { background: #fff; color: var(--navy); border-color: #fff; }
+.btn:disabled { opacity: .5; cursor: progress; }   /* the 3D model loading */
 
 .chapters { position: fixed; inset: auto 0 0; display: flex; gap: 2px; padding: var(--ct, 16px) calc(var(--cx, 28px) + var(--sr)) calc(var(--cb, 20px) + var(--sb)) calc(var(--cx, 28px) + var(--sl)); overflow-x: auto; z-index: 5; transition: opacity .8s; scrollbar-width: none; }
 .chapters button { flex: none; padding: 8px 10px; font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; opacity: .7; border-bottom: 2px solid transparent; transition: .2s; }

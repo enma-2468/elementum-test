@@ -15,7 +15,7 @@ export default function App() {
   const [at, setAt] = useState('loading');   // loading → intro → hub ⇄ play → chapter
   const [cur, setCur] = useState(null), [moment, setMoment] = useState(-1);
   const [hover, setHover] = useState(0), [floor, setFloor] = useState(0);   // floor: the level open in 360°, 0 = closed
-  const [muted, setMuted] = useState(true), [m3d, setM3d] = useState('3D · 360°');
+  const [muted, setMuted] = useState(true), [m3d, setM3d] = useState('');   // 3D button: '' idle, busy, fail
   const shown = useLast(cur), tagN = useLast(hover) || 12, playing = /play|intro/.test(at);
 
   const open = c => { setCur(c); setHover(0); f.current.chapter(c); };
@@ -36,12 +36,12 @@ export default function App() {
     addEventListener('keydown', esc); return () => removeEventListener('keydown', esc);
   });
 
-  // the 3D model is hidden for now; it loads only when asked for
+  // the 3D model loads only when asked for
   async function open3d() {
     if (playing) f.current.skip();
-    setM3d('Loading 3D…');
-    try { await (await import('./model.js')).open(() => open(LABS)); setM3d('3D · 360°'); }
-    catch (err) { console.error(err); setM3d('3D unavailable'); }
+    setM3d('busy');
+    try { await (await import('./model.js')).open(() => open(LABS)); setM3d(''); }
+    catch (err) { console.error(err); setM3d('fail'); }
   }
 
   return (
@@ -74,11 +74,10 @@ export default function App() {
       <header className="bar">
         <div className="brand">
           <p className="mark">ELEMENTUM<small>at one-north</small></p>
-          <button className="btn" type="button" onClick={() => { if (playing) f.current.skip(); setFloor(12); }}>360°<span className="wide"> view</span></button>
+          <button className="btn" type="button" disabled={m3d === 'busy'} onClick={open3d}>{m3d === 'fail' ? '3D unavailable' : <>3D<span className="wide"> · 360°</span></>}</button>
         </div>
         <nav>
           <button className="btn snd" type="button" aria-pressed={!muted} onClick={() => setMuted(!muted)}>{muted ? 'Sound off' : 'Sound on'}</button>
-          <button className="btn" type="button" hidden onClick={open3d}>{m3d}</button>
           <button className="btn solid" type="button" onClick={() => enq.current.showModal()}>Enquire</button>
         </nav>
       </header>
